@@ -1,0 +1,519 @@
+@import "tailwindcss";
+
+/* ===== SignalSpace Global Styles ===== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--ss-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif);
+  background: var(--ss-bg, #f5f6f8);
+  color: var(--ss-text, #1a1a2e);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 0.2s, color 0.2s;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ss-border, #e2e4e8);
+  border-radius: 3px;
+}
+
+/* Focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+[role="option"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="button"]:focus-visible,
+[role="combobox"]:focus-visible {
+  outline: 2px solid var(--ss-focus-ring, #2563eb);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Dockview overrides to match SignalSpace theme */
+.dockview-theme-abyss,
+.dockview-theme-light,
+.dockview-theme-dark,
+.dv-react-app {
+  --dv-paneview-header-border-color: var(--ss-border-lt, #ecedf0);
+  --dv-tabs-and-actions-container-background-color: var(--ss-panel-hd, #f8f9fb);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--ss-surface, #fff);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--ss-surface-alt, #f0f1f3);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--ss-surface, #fff);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--ss-surface-alt, #f0f1f3);
+  --dv-tab-divider-color: var(--ss-border-lt, #ecedf0);
+  --dv-activegroup-visiblepanel-tab-color: var(--ss-text, #1a1a2e);
+  --dv-activegroup-hiddenpanel-tab-color: var(--ss-text-muted, #8b8b9e);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--ss-text, #1a1a2e);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--ss-text-muted, #8b8b9e);
+  --dv-separator-border: var(--ss-border-lt, #ecedf0);
+  --dv-background-color: var(--ss-bg, #f5f6f8);
+}
+
+/* Recording pulse animation */
+@keyframes ss-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ===== Theme Blocks — Sidebar & Workspace Tokens ===== */
+
+:root, [data-theme='light'] {
+  /* Sidebar — ETAS deep blue */
+  --ss-sidebar-bg: #0f2a5c;
+  --ss-sidebar-surface: #163570;
+  --ss-sidebar-text: #c8d4e8;
+  --ss-sidebar-muted: #738ebe;
+  --ss-sidebar-accent: #4db8ff;
+  --ss-sidebar-accent-bg: rgba(77, 184, 255, 0.12);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --ss-sidebar-divider: rgba(255, 255, 255, 0.08);
+
+  /* Workspace — ETAS light blue-tinted */
+  --ss-workspace-bg: #e8ecf4;
+  --ss-workspace-gap: 6px;
+  --ss-workspace-radius: 8px;
+  --ss-workspace-shadow: var(--ss-shadow-sm);
+}
+
+[data-theme='dark'] {
+  /* Sidebar */
+  --ss-sidebar-bg: #141420;
+  --ss-sidebar-surface: #1e1e2a;
+  --ss-sidebar-text: #a0a0b4;
+  --ss-sidebar-muted: #6b6b80;
+  --ss-sidebar-accent: #60a5fa;
+  --ss-sidebar-accent-bg: rgba(96, 165, 250, 0.12);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --ss-sidebar-divider: rgba(255, 255, 255, 0.08);
+
+  /* Workspace */
+  --ss-workspace-bg: #0f0f14;
+  --ss-workspace-gap: 6px;
+  --ss-workspace-radius: 6px;
+  --ss-workspace-shadow: none;
+}
+
+[data-theme='dark-blue'] {
+  /* Sidebar */
+  --ss-sidebar-bg: #0b1022;
+  --ss-sidebar-surface: #0e1530;
+  --ss-sidebar-text: #8b9dc3;
+  --ss-sidebar-muted: #4a5a7a;
+  --ss-sidebar-accent: #818cf8;
+  --ss-sidebar-accent-bg: rgba(129, 140, 248, 0.12);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --ss-sidebar-divider: rgba(255, 255, 255, 0.08);
+
+  /* Workspace */
+  --ss-workspace-bg: #080c18;
+  --ss-workspace-gap: 6px;
+  --ss-workspace-radius: 6px;
+  --ss-workspace-shadow: none;
+}
+
+/* ===== Sidebar ===== */
+
+.ss-sidebar {
+  background: var(--ss-sidebar-bg);
+  color: var(--ss-sidebar-text);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 40;
+}
+
+.ss-sidebar-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ss-sidebar-muted);
+  padding: 0 16px;
+  margin-bottom: 4px;
+}
+
+.ss-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 120ms;
+  color: var(--ss-sidebar-text);
+  border: none;
+  background: none;
+  width: calc(100% - 16px);
+  text-align: left;
+  font-family: inherit;
+}
+
+.ss-sidebar-item:hover {
+  background: var(--ss-sidebar-hover);
+}
+
+.ss-sidebar-item--active {
+  background: var(--ss-sidebar-accent-bg);
+  color: var(--ss-sidebar-accent);
+}
+
+.ss-sidebar-item:focus-visible {
+  outline: 2px solid var(--ss-sidebar-accent);
+  outline-offset: 2px;
+}
+
+.ss-sidebar-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 50;
+  transition: background 120ms;
+}
+
+.ss-sidebar-resize:hover,
+.ss-sidebar-resize:active {
+  background: var(--ss-sidebar-accent);
+}
+
+/* ===== Workspace Area (Islands Layout) ===== */
+
+.ss-workspace-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--ss-workspace-bg);
+}
+
+.ss-workspace-area .dv-react-app .dv-groupview {
+  border-radius: var(--ss-workspace-radius);
+  overflow: hidden;
+  box-shadow: var(--ss-workspace-shadow, none);
+}
+
+/* ===== GUI v3 — panel chrome + container queries (design.md §3) ===== */
+
+.ss-panel-container {
+  container-type: inline-size;
+  container-name: ss-panel;
+}
+
+:root,
+[data-theme='light'],
+[data-theme='dark'],
+[data-theme='dark-blue'] {
+  --ss-panel-header-h: 36px;
+  --ss-panel-padding: 12px;
+  --ss-density-row: 24px;
+}
+
+.ss-panel-header {
+  display: flex;
+  align-items: center;
+  height: var(--ss-panel-header-h);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--ss-border, #e5e7eb);
+  padding: 0 var(--ss-panel-padding);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ss-text);
+  background: var(--ss-surface, #f9fafb);
+}
+
+.ss-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--ss-panel-padding);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-sidebar {
+    transition: none;
+  }
+}
+
+/* =============================================================================
+   SignalSpace v3 — distinct visual language (not v2 / signalspace clone)
+   Tokens live on .ss-v3-theme-root so they override html applyTheme() for
+   all descendants (custom properties inherit into this subtree).
+   ============================================================================= */
+
+.ss-v3-product-badge {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ss-sidebar-accent) 22%, transparent);
+  color: var(--ss-sidebar-accent);
+  border: 1px solid color-mix(in srgb, var(--ss-sidebar-accent) 35%, transparent);
+}
+
+/* --- Light: slate sidebar + cyan accent + cool mist workspace --- */
+html[data-theme='light'] .ss-v3-theme-root {
+  --ss-bg: #e8edf7;
+  --ss-surface: #fbfcff;
+  --ss-surface-alt: #e4eaf5;
+  --ss-surface-elevated: #ffffff;
+  --ss-surface-overlay: #ffffff;
+  --ss-text: #0f1419;
+  --ss-text-sec: #3d4c5f;
+  --ss-text-muted: #5c6b7e;
+  --ss-text-disabled: #9aa8b8;
+  --ss-accent: #0e7490;
+  --ss-accent-hover: #155e75;
+  --ss-accent-soft: rgba(14, 116, 144, 0.12);
+  --ss-ok: #0d9488;
+  --ss-warn: #d97706;
+  --ss-err: #e11d48;
+  --ss-info: #6366f1;
+  --ss-virtual: #7c3aed;
+  --ss-border: #c5d0e3;
+  --ss-border-lt: #dce4f2;
+  --ss-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --ss-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
+  --ss-shadow-lg: 0 16px 48px rgba(15, 23, 42, 0.14);
+  --ss-toolbar-bg: rgba(251, 252, 255, 0.78);
+  --ss-toolbar-bd: rgba(14, 116, 144, 0.18);
+  --ss-panel-hd: #eef2fa;
+  --ss-code-bg: #e8edf7;
+  --ss-viz-grid: #d8e0ef;
+  --ss-viz-bg: #f4f7fd;
+  --ss-t1: #0e7490;
+  --ss-t2: #e11d48;
+  --ss-t3: #0d9488;
+  --ss-t4: #ca8a04;
+  --ss-t5: #7c3aed;
+  --ss-bridge: #6366f1;
+  --ss-focus-ring: #0e7490;
+  --ss-shadow: var(--ss-shadow-md);
+  --ss-overlay: rgba(15, 23, 42, 0.35);
+  --ss-text-secondary: var(--ss-text-sec);
+  --ss-status-connected: #0d9488;
+  --ss-status-connected-bg: #ccfbf1;
+  --ss-status-error: #e11d48;
+  --ss-status-error-bg: #ffe4e6;
+  --ss-warning-bg: #fef3c7;
+  --ss-warning-border: #d97706;
+  --ss-warning-text: #92400e;
+
+  --ss-sidebar-bg: #0f1419;
+  --ss-sidebar-surface: #1a222d;
+  --ss-sidebar-text: #e8eef7;
+  --ss-sidebar-muted: #7a8fa3;
+  --ss-sidebar-accent: #22d3ee;
+  --ss-sidebar-accent-bg: rgba(34, 211, 238, 0.14);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --ss-sidebar-divider: rgba(255, 255, 255, 0.08);
+
+  --ss-workspace-bg: #d3dce8;
+  --ss-workspace-gap: 10px;
+  --ss-workspace-radius: 16px;
+  --ss-workspace-shadow: 0 10px 40px rgba(15, 23, 42, 0.14);
+}
+
+/* --- Dark: ink + mint --- */
+html[data-theme='dark'] .ss-v3-theme-root {
+  --ss-bg: #07080b;
+  --ss-surface: #12151c;
+  --ss-surface-alt: #1a1f28;
+  --ss-surface-elevated: #1e2430;
+  --ss-surface-overlay: #252b38;
+  --ss-text: #eef2f7;
+  --ss-text-sec: #a8b4c4;
+  --ss-text-muted: #6b7788;
+  --ss-text-disabled: #4a5568;
+  --ss-accent: #2dd4bf;
+  --ss-accent-hover: #5eead4;
+  --ss-accent-soft: rgba(45, 212, 191, 0.12);
+  --ss-ok: #4ade80;
+  --ss-warn: #fbbf24;
+  --ss-err: #fb7185;
+  --ss-info: #38bdf8;
+  --ss-virtual: #c084fc;
+  --ss-border: #2a3140;
+  --ss-border-lt: #1f2530;
+  --ss-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ss-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --ss-shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.55);
+  --ss-toolbar-bg: rgba(18, 21, 28, 0.85);
+  --ss-toolbar-bd: rgba(45, 212, 191, 0.2);
+  --ss-panel-hd: #161b24;
+  --ss-code-bg: #1a1f28;
+  --ss-viz-grid: #2a3140;
+  --ss-viz-bg: #0d0f14;
+  --ss-t1: #2dd4bf;
+  --ss-t2: #fb7185;
+  --ss-t3: #4ade80;
+  --ss-t4: #fbbf24;
+  --ss-t5: #c084fc;
+  --ss-bridge: #38bdf8;
+  --ss-focus-ring: #2dd4bf;
+  --ss-shadow: var(--ss-shadow-md);
+  --ss-overlay: rgba(0, 0, 0, 0.65);
+  --ss-text-secondary: var(--ss-text-sec);
+  --ss-status-connected: #4ade80;
+  --ss-status-connected-bg: #14532d;
+  --ss-status-error: #fb7185;
+  --ss-status-error-bg: #4c0519;
+  --ss-warning-bg: #422006;
+  --ss-warning-border: #fbbf24;
+  --ss-warning-text: #fef3c7;
+
+  --ss-sidebar-bg: #030406;
+  --ss-sidebar-surface: #0c0f14;
+  --ss-sidebar-text: #dce7f0;
+  --ss-sidebar-muted: #5c6575;
+  --ss-sidebar-accent: #34d399;
+  --ss-sidebar-accent-bg: rgba(52, 211, 153, 0.12);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --ss-sidebar-divider: rgba(255, 255, 255, 0.06);
+
+  --ss-workspace-bg: #0b0e14;
+  --ss-workspace-radius: 14px;
+  --ss-workspace-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* --- Dark blue: electric violet accent --- */
+html[data-theme='dark-blue'] .ss-v3-theme-root {
+  --ss-bg: #050814;
+  --ss-surface: #0c1224;
+  --ss-surface-alt: #111a32;
+  --ss-surface-elevated: #152038;
+  --ss-surface-overlay: #1a2844;
+  --ss-text: #e2e8f0;
+  --ss-text-sec: #94a3c8;
+  --ss-text-muted: #647196;
+  --ss-text-disabled: #45506c;
+  --ss-accent: #c084fc;
+  --ss-accent-hover: #d8b4fe;
+  --ss-accent-soft: rgba(192, 132, 252, 0.14);
+  --ss-ok: #4ade80;
+  --ss-warn: #fbbf24;
+  --ss-err: #f472b6;
+  --ss-info: #38bdf8;
+  --ss-virtual: #a78bfa;
+  --ss-border: #1e2a48;
+  --ss-border-lt: #152038;
+  --ss-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --ss-shadow-md: 0 4px 24px rgba(0, 0, 0, 0.5);
+  --ss-shadow-lg: 0 16px 56px rgba(0, 0, 0, 0.6);
+  --ss-toolbar-bg: rgba(12, 18, 36, 0.88);
+  --ss-toolbar-bd: rgba(192, 132, 252, 0.22);
+  --ss-panel-hd: #101828;
+  --ss-code-bg: #111a32;
+  --ss-viz-grid: #1e2a48;
+  --ss-viz-bg: #080d18;
+  --ss-t1: #c084fc;
+  --ss-t2: #f472b6;
+  --ss-t3: #4ade80;
+  --ss-t4: #fbbf24;
+  --ss-t5: #a78bfa;
+  --ss-bridge: #38bdf8;
+  --ss-focus-ring: #c084fc;
+  --ss-shadow: var(--ss-shadow-md);
+  --ss-overlay: rgba(0, 0, 0, 0.7);
+  --ss-text-secondary: var(--ss-text-sec);
+  --ss-status-connected: #4ade80;
+  --ss-status-connected-bg: #064e3b;
+  --ss-status-error: #f472b6;
+  --ss-status-error-bg: #500724;
+  --ss-warning-bg: #422006;
+  --ss-warning-border: #fbbf24;
+  --ss-warning-text: #fef3c7;
+
+  --ss-sidebar-bg: #02040a;
+  --ss-sidebar-surface: #0a1020;
+  --ss-sidebar-text: #d8c8f0;
+  --ss-sidebar-muted: #6b5f8a;
+  --ss-sidebar-accent: #e879f9;
+  --ss-sidebar-accent-bg: rgba(232, 121, 249, 0.12);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.05);
+  --ss-sidebar-divider: rgba(255, 255, 255, 0.06);
+
+  --ss-workspace-bg: #0a0f1e;
+  --ss-workspace-radius: 16px;
+  --ss-workspace-shadow: 0 14px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Glass toolbar */
+.ss-v3-theme-root .ss-toolbar-v3 {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+}
+
+html[data-theme='dark'] .ss-v3-theme-root .ss-toolbar-v3,
+html[data-theme='dark-blue'] .ss-v3-theme-root .ss-toolbar-v3 {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+/* Workspace: floating dock + subtle grid */
+.ss-v3-theme-root .ss-workspace-area {
+  padding: 14px;
+  background-color: var(--ss-workspace-bg);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--ss-text) 7%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 20px 20px;
+}
+
+html[data-theme='dark'] .ss-v3-theme-root .ss-workspace-area,
+html[data-theme='dark-blue'] .ss-v3-theme-root .ss-workspace-area {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 0
+  );
+}
+
+/* Status bar: slight lift */
+.ss-v3-theme-root .ss-statusbar-v3 {
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--ss-accent) 12%, transparent);
+}
+
+/* Dockview tabs: pill / rounded (v3) */
+.ss-v3-theme-root .dv-tabs-and-actions-container .dv-tabs-container .dv-tab {
+  border-radius: 10px 10px 0 0;
+  margin-right: 3px;
+}
+
+.ss-v3-theme-root .dv-groupview {
+  outline: 1px solid color-mix(in srgb, var(--ss-accent) 15%, transparent);
+  outline-offset: -1px;
+}
